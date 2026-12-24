@@ -2,6 +2,9 @@
 
 A faster, shorter redesign of the [PromptEdit sales page](https://www.contentcreator.com/prompt-edit), made for a job application. It is a concept, not the official website.
 
+- **Live demo:** https://promptedit-sales-page.vercel.app/
+- **Source code:** https://github.com/bbaymistery/promptedit-sales-page
+
 ## The idea
 
 PromptEdit gives access to many AI tools through one credit balance. The current page explains that in long text. This version shows it:
