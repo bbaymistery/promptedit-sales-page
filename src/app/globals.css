@@ -1,0 +1,635 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Colors measured on the current PromptEdit page: navy bands, white page, blue logo. */
+  --color-night: #000d22;
+  --color-blue: #006be0;
+  --color-logo: #43aef6;
+  --color-mist-light: #eef3f8;
+  --color-muted: var(--muted);
+  --font-sans: var(--font-host), system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    --muted: #4a5a70;
+    --focus: var(--color-blue);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 4rem;
+  }
+
+  body {
+    background: #fff;
+    color: var(--color-night);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  }
+
+  /* Put on every navy area, so text and focus rings switch to light versions together. */
+  .on-dark {
+    --muted: #a9b9d2;
+    --focus: var(--color-logo);
+    color: #fff;
+    color-scheme: dark;
+  }
+
+  .section {
+    padding-block: clamp(2.75rem, 4.5vw, 4.25rem);
+  }
+
+  .heading {
+    font-weight: 600;
+    font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 999px;
+    background: var(--color-blue);
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 150ms;
+  }
+
+  .button:hover {
+    background: #0054b3;
+  }
+
+  /* For blue areas, where the normal blue button would disappear. */
+  .button-white {
+    background: #fff;
+    color: var(--color-night);
+  }
+
+  .button-white:hover {
+    background: #dcebfb;
+  }
+
+  /* Hero: light from the active clip spills onto the page. Only opacity animates, so it stays cheap. */
+  .glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0;
+    background:
+      radial-gradient(60% 75% at 78% 45%, color-mix(in srgb, var(--glow-a) 75%, transparent), transparent),
+      radial-gradient(45% 60% at 100% 85%, color-mix(in srgb, var(--glow-b) 85%, transparent), transparent);
+    mask: linear-gradient(#000 60%, transparent);
+    transition: opacity 1.2s;
+  }
+
+  .glow[data-active="true"] {
+    opacity: 1;
+  }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 3 / 4;
+    transform: perspective(60rem) rotateY(var(--tilt-x, 0deg)) rotateX(var(--tilt-y, 0deg));
+    transition: transform 300ms ease-out;
+  }
+
+  .stage-card {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: #0b1b36;
+    transition:
+      transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      filter 700ms;
+  }
+
+  .stage-card[data-position="0"] {
+    z-index: 3;
+  }
+
+  .stage-card[data-position="1"] {
+    z-index: 2;
+    transform: translateX(9%) rotate(5deg) scale(0.94);
+    filter: brightness(0.6);
+  }
+
+  .stage-card[data-position="2"] {
+    z-index: 1;
+    transform: translateX(-9%) rotate(-5deg) scale(0.94);
+    filter: brightness(0.6);
+  }
+
+  .prompt {
+    z-index: 4;
+    animation: appear 500ms 250ms ease-out backwards;
+  }
+
+  /* Phones: two columns with one shared shape. A wide picture takes a full row. */
+  .gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 0.75rem;
+  }
+
+  .gallery-row {
+    display: contents;
+  }
+
+  .gallery-media {
+    position: relative;
+    /* The shape of the poster, so its title is not cut off. */
+    aspect-ratio: 337 / 528;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    background: var(--color-mist-light);
+  }
+
+  .gallery-wide {
+    grid-column: 1 / -1;
+  }
+
+  .gallery-wide .gallery-media {
+    aspect-ratio: var(--ratio);
+  }
+
+  @media (width >= 48rem) {
+    .gallery {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .gallery-row {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .gallery-item {
+      flex: var(--ratio) 1 0;
+      min-width: 0;
+    }
+
+    .gallery-media {
+      aspect-ratio: var(--ratio);
+    }
+  }
+
+  .gallery-media img,
+  .gallery-media video {
+    transition: scale 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .gallery-media:hover img,
+  .gallery-media:hover video {
+    scale: 1.05;
+  }
+
+  .gallery-prompt {
+    position: absolute;
+    inset: auto 0.5rem 0.5rem;
+    padding: 0.75rem;
+    border-radius: 0.625rem;
+    background: rgb(0 13 34 / 0.88);
+    color: #fff;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition: 250ms ease-out;
+    transition-property: opacity, transform, visibility;
+  }
+
+  .gallery-prompt[data-open="true"] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Only for a real mouse: on phones a tap would leave the hover state stuck. */
+  @media (hover: hover) {
+    .gallery-media:hover .gallery-prompt {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* A line joins the step numbers. */
+  .step {
+    position: relative;
+  }
+
+  .step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 2.25rem;
+    bottom: -1.5rem;
+    left: calc(1.125rem - 1px);
+    width: 2px;
+    background: var(--color-blue);
+    transform-origin: top;
+  }
+
+  .strike {
+    position: relative;
+  }
+
+  .strike::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 1px) -0.25rem auto;
+    height: 2px;
+    background: var(--color-blue);
+    transform-origin: left;
+  }
+
+  /* Answers open smoothly. Browsers without support open them at once. */
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+
+  .faq::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      content-visibility 350ms allow-discrete;
+  }
+
+  .faq[open]::details-content {
+    block-size: auto;
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq[open] .faq-mark {
+    transform: rotate(45deg);
+  }
+
+  .lut-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  .lut-frame:has(.lut-range:focus-visible) {
+    outline: 3px solid var(--focus);
+    outline-offset: 4px;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes word-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes deal {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes hero-copy-leave {
+  to {
+    translate: 0 5rem;
+    opacity: 0.2;
+  }
+}
+
+@keyframes deck-open {
+  to {
+    translate: var(--open-x) 0;
+    rotate: var(--open-r);
+  }
+}
+
+@keyframes gather {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) rotate(var(--from-r)) scale(0.75);
+  }
+}
+
+@keyframes draw-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes draw-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+
+  60% {
+    transform: scale(1.2);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: perspective(75rem) translateX(var(--from-x)) rotateY(var(--from-r)) scale(0.88);
+  }
+}
+
+@keyframes ink {
+  from {
+    color: #66758a;
+  }
+}
+
+@keyframes unfold {
+  from {
+    transform: scale(0.8);
+    border-radius: 4rem;
+  }
+}
+
+@keyframes zoom-out {
+  from {
+    scale: 1.35;
+  }
+}
+
+/*
+ * Scroll-driven motion runs in CSS, without scroll listeners or an animation library.
+ * Every animation starts from a changed state and ends in the normal layout, so browsers
+ * without support, and visitors who prefer reduced motion, simply get the finished page.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* The two waiting cards slide out from behind the front one when the page opens. */
+  .stage-card:not([data-position="0"]) {
+    animation: deal 900ms 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  /* The prompt is written word by word, as if somebody were typing it for this clip. */
+  .typed-text > span {
+    animation: word-in 120ms calc(400ms + var(--at) * 1500ms) backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Reading progress along the bottom edge of the header. */
+    .site-header::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      background: var(--color-logo);
+      transform-origin: left;
+      animation: draw-x linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /* scroll(root) because the hero clips its overflow, which would make it the scroller for view(). */
+    .hero-copy {
+      animation: hero-copy-leave linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+
+    .stage-card {
+      --open-x: 0;
+      --open-r: 0deg;
+      animation: deck-open linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+
+    .stage-card:not([data-position="0"]) {
+      animation:
+        deal 900ms 200ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
+        deck-open linear both;
+      animation-timeline: auto, scroll(root);
+      animation-range: normal, 0 90vh;
+    }
+
+    .stage-card[data-position="1"] {
+      --open-x: 16%;
+      --open-r: 9deg;
+    }
+
+    .stage-card[data-position="2"] {
+      --open-x: -16%;
+      --open-r: -9deg;
+    }
+
+    /* Gallery: pictures start as a loose pile and settle into their places. */
+    .gallery-item {
+      --from-x: -30%;
+      --from-y: 15%;
+      --from-r: -8deg;
+      animation: gather linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 35%;
+    }
+
+    /* Pictures in the right column come from the right. */
+    .gallery-item:nth-child(even),
+    .gallery-row:last-child .gallery-item:first-child {
+      --from-x: 30%;
+      --from-r: 8deg;
+    }
+
+    @media (width >= 48rem) {
+      .gallery-row {
+        view-timeline: --row block;
+      }
+
+      .gallery-item {
+        animation-timeline: --row;
+        animation-range: entry 0% cover 42%;
+      }
+
+      .gallery-row:first-child .gallery-item:nth-child(1) {
+        --from-x: 70%;
+        --from-y: 20%;
+        --from-r: -10deg;
+      }
+
+      .gallery-row:first-child .gallery-item:nth-child(2) {
+        --from-x: -10%;
+        --from-y: 8%;
+        --from-r: 3deg;
+      }
+
+      .gallery-row:first-child .gallery-item:nth-child(3) {
+        --from-x: -95%;
+        --from-y: 22%;
+        --from-r: 12deg;
+      }
+
+      .gallery-row:last-child .gallery-item:nth-child(1) {
+        --from-x: 110%;
+        --from-y: 25%;
+        --from-r: -12deg;
+      }
+
+      .gallery-row:last-child .gallery-item:nth-child(2) {
+        --from-x: 5%;
+        --from-y: 10%;
+        --from-r: -3deg;
+      }
+
+      .gallery-row:last-child .gallery-item:nth-child(3) {
+        --from-x: -120%;
+        --from-y: 12%;
+        --from-r: 7deg;
+      }
+
+      .gallery-row:last-child .gallery-item:nth-child(4) {
+        --from-x: -190%;
+        --from-y: 28%;
+        --from-r: 15deg;
+      }
+    }
+
+    /* Steps: the numbers pop in and the line grows from one to the next. */
+    .steps {
+      view-timeline: --steps block;
+    }
+
+    .step-number {
+      animation: pop linear both;
+      animation-timeline: --steps;
+      animation-range: cover calc(12% + var(--i) * 10%) cover calc(20% + var(--i) * 10%);
+    }
+
+    .step:not(:last-child)::before {
+      animation: draw-y linear both;
+      animation-timeline: --steps;
+      animation-range: cover calc(17% + var(--i) * 10%) cover calc(24% + var(--i) * 10%);
+    }
+
+    /* Comparison: each subscription is crossed out, then the PromptEdit offer sweeps in. */
+    .compare {
+      view-timeline: --compare block;
+    }
+
+    .strike::after {
+      animation: draw-x linear both;
+      animation-timeline: --compare;
+      animation-range: cover calc(24% + var(--i) * 2.5%) cover calc(28% + var(--i) * 2.5%);
+    }
+
+    .compare-offer {
+      animation: wipe linear both;
+      animation-timeline: --compare;
+      animation-range: cover 42% cover 52%;
+    }
+
+    .offers {
+      view-timeline: --offers block;
+    }
+
+    .offers > * {
+      --from-x: -14%;
+      --from-r: 32deg;
+      animation: swing linear both;
+      animation-timeline: --offers;
+      animation-range: entry 0% cover 38%;
+    }
+
+    .offers > :last-child {
+      --from-x: 14%;
+      --from-r: -32deg;
+    }
+
+    /* Quotes: words turn from grey to navy at reading pace. Both colors pass the contrast rules. */
+    .reveal-text {
+      display: block;
+      view-timeline: --quote block;
+    }
+
+    .reveal-text > span {
+      animation: ink linear both;
+      animation-timeline: --quote;
+      animation-range: cover calc(15% + var(--at) * 35%) cover calc(20% + var(--at) * 35%);
+    }
+
+    .closing-card {
+      view-timeline: --closing block;
+      animation: unfold linear both;
+      animation-timeline: --closing;
+      /* Ends when the card is fully visible, so it always finishes, even at the bottom of a very tall screen. */
+      animation-range: entry 0% entry 100%;
+    }
+
+    .closing-image {
+      animation: zoom-out linear both;
+      animation-timeline: --closing;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
